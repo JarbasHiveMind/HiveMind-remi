@@ -65,7 +65,7 @@ CI also runs the whole suite (smoke + e2e) under coverage via the shared
 
 | Workflow | Runs |
 |----------|------|
-| `build_tests.yml` | smoke (`tests/test_smoke.py`, `[test]`) across Python 3.10–3.12 |
+| `build_tests.yml` | smoke (`tests/test_smoke.py`, `[test]`) across Python 3.11–3.12 |
 | `e2e_tests.yml` | e2e (`tests/e2e/`, `[e2e]`) on Python 3.11 |
 | `coverage.yml` | full `tests/` under coverage (`[e2e]`) on Python 3.11 |
 | `lint.yml` | `ruff check` |
