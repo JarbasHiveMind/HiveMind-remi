@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2a2](https://github.com/JarbasHiveMind/HiveMind-remi/tree/1.0.2a2) (2026-12-22)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-remi/compare/1.0.2a1...1.0.2a2)
+
+**Merged pull requests:**
+
+- chore: require Python 3.11 or later [\#29](https://github.com/JarbasHiveMind/HiveMind-remi/pull/29) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.2a1](https://github.com/JarbasHiveMind/HiveMind-remi/tree/1.0.2a1) (2026-11-27)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-remi/compare/1.0.1a2...1.0.2a1)
