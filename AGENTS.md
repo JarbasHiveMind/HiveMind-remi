@@ -25,7 +25,7 @@ connecting satellite devices to a hub running
   `hivemind_remi.__main__:main`). Single test directory: `tests/`, split into
   `tests/test_smoke.py` (network-free) and `tests/e2e/` (real hivemind-core
   over a loopback WebSocket) — do not create a second test directory.
-- Python `>=3.10,<3.13` only: the upstream `remi` library (last released 2022)
+- Python `>=3.11,<3.13` only: the upstream `remi` library (last released 2022)
   still does `import cgi`, removed from the stdlib in 3.13; this client cannot
   run there until/unless `remi` is replaced.
 - Set up a throwaway environment inside your clone; never touch a shared venv:

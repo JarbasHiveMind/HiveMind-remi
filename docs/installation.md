@@ -25,7 +25,7 @@ pip install -e ".[e2e]"       # full HiveMind-side end-to-end stack
 
 ## Supported Python versions
 
-`>=3.10,<3.13`.
+`>=3.11,<3.13`.
 
 The upstream `remi` GUI library (last released 2022) sets the upper bound. It
 still does `import cgi`, a module removed from the standard library in Python

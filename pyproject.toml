@@ -12,7 +12,7 @@ license = { text = "Apache-2.0" }
 # still does `import cgi`, which was removed from the stdlib in Python 3.13.
 # There is no maintained release that works on 3.13, so this client cannot run
 # there until/unless remi is replaced.
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.11,<3.13"
 dynamic = ["version"]
 dependencies = [
     # hivemind-bus-client is the NodeIdentity-backed client (ssl derived from

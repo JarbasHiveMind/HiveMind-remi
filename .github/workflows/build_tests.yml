@@ -10,7 +10,7 @@ jobs:
     uses: OpenVoiceOS/gh-automations/.github/workflows/build-tests.yml@dev
     with:
       # 3.13 excluded: upstream `remi` imports the removed-in-3.13 stdlib `cgi`.
-      python_versions: '["3.10", "3.11", "3.12"]'
+      python_versions: '["3.11", "3.12"]'
       # Network-free tests across the full matrix: all of tests/, less
       # tests/e2e. The HiveMind-side e2e (tests/e2e/) boots a real
       # hivemind-core server via hivescope and runs in a dedicated job
