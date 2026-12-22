@@ -1,78 +1,39 @@
-# Running tests
+# Run the tests
 
-There is a single test directory, `tests/`, split into two tiers:
+<!-- agent-hint
+covers: how to run the tests, what they replace and what CI runs
+source: tests/, pyproject.toml, .github/workflows/
+generated: no
+verify: test -f tests/test_smoke.py && test -f tests/e2e/test_remi_hivemind_e2e.py && grep -q "ignore=tests/e2e" .github/workflows/build_tests.yml
+see: index.md
+-->
 
-| Path | Tier | Extra | What it does |
-|------|------|-------|--------------|
-| `tests/test_smoke.py` | smoke | `[test]` | Network-free: import, version, app construction, and that `connect()` builds the client and `say()` no-ops when disconnected (the `HiveMessageBusClient` is mocked). Runs across the full Python matrix. |
-| `tests/e2e/` | end-to-end | `[e2e]` | Boots a **real** hivemind-core server and drives the **real** remi client over a real `HiveMessageBusClient`. Runs on Python 3.11. |
-
-## Smoke tests
-
-```bash
-pip install -e ".[test]"
-pytest tests/test_smoke.py
-```
-
-## End-to-end tests
+This page is for contributors.
 
 ```bash
-pip install -e ".[e2e]"     # see docs/dependencies.md (prerelease floors; no --pre)
-pytest tests/e2e/
+git clone https://github.com/JarbasHiveMind/HiveMind-remi
+cd HiveMind-remi
+uv venv --python 3.12 && source .venv/bin/activate
+uv pip install --prerelease=allow -e '.[e2e]'
+pytest tests/
 ```
 
-### What is real and what is mocked
+| Path | What it examines |
+| :--- | :--- |
+| `tests/test_smoke.py` | Import, version, `connect()` and `say()` with a mock client |
+| `tests/test_identity_app_name.py` | The identity name |
+| `tests/e2e/` | The real `connect()` and `say()` against a real `hivemind-core` over a local WebSocket |
 
-The e2e suite (`tests/e2e/test_remi_hivemind_e2e.py`) exercises the genuine
-production path end to end:
+The end-to-end tests use [hivescope](https://github.com/JarbasHiveMind/hivescope). They replace the widgets with plain
+objects, so they do not test the web page.
 
-```
-browser click (mocked GUI surface)
-  → HiveMindRemi.connect() / .say()           # the REAL client logic
-  → the REAL HiveMessageBusClient it builds
-  → real localhost WebSocket
-  → real hivemind-core server (hivescope loopback)
-  → agent bus
-```
+| CI workflow | What runs |
+| :--- | :--- |
+| `build_tests.yml` | `tests/` without `tests/e2e`, Python 3.11 and 3.12 |
+| `e2e_tests.yml` | `tests/e2e/` |
+| `coverage.yml` | `tests/` with coverage |
 
-and the reverse for `speak`. Everything between the remi client and the server
-is the real HiveMessageBusClient + hivemind-core stack over a localhost
-WebSocket (hivescope's `TopologyBuilder().add_master(use_loopback=True)`).
-
-Only two seams are mocked:
-
-1. **The remi browser/GUI surface.** `remi.App.__init__` wires an HTTP request
-   handler and the widget tree is normally driven by a real browser. The tests
-   build the app with `HiveMindRemi.__new__(...)` (skipping that initialiser)
-   and substitute plain stand-in objects for the form fields, the chat
-   container, and the status label. The HiveMind logic (`connect`, `say`,
-   `handle_speak`) runs unchanged: no browser, no websocket-to-browser, no
-   rendered DOM.
-2. **Any network beyond localhost.** None is touched. The only socket opened
-   is the loopback WebSocket to the in-process hivemind-core server.
-
-There is **no `importorskip` / `skipif`**. The full 2.x stack is a hard
-`[e2e]` dependency, so a missing dependency is a hard failure, not a silent
-skip.
-
-### Coverage
-
-The `tests/conftest.py` hook loudly flags any `xfail` test that starts passing.
-CI also runs the whole suite (smoke + e2e) under coverage via the shared
-`coverage.yml` workflow with the `e2e` extra.
-
-## How CI runs these
-
-| Workflow | Runs |
-|----------|------|
-| `build_tests.yml` | smoke (`tests/test_smoke.py`, `[test]`) across Python 3.11–3.12 |
-| `e2e_tests.yml` | e2e (`tests/e2e/`, `[e2e]`) on Python 3.11 |
-| `coverage.yml` | full `tests/` under coverage (`[e2e]`) on Python 3.11 |
-| `lint.yml` | `ruff check` |
-| `pip_audit.yml` | dependency vulnerability audit |
-| `repo-health.yml` / `release_preview.yml` | repo hygiene + next-version preview |
-
-All reusable workflows are referenced at `OpenVoiceOS/gh-automations@dev`.
+`pyproject.toml` holds all dependencies. `setuptools` stays below 81, because `remi` imports `pkg_resources`.
 
 ---
-[← Dependencies](dependencies.md) · [Home](index.md)
+[← Troubleshooting](troubleshooting.md) · [Home](index.md)

@@ -1,32 +1,31 @@
 # HiveMind-remi documentation
 
-HiveMind-remi is a [Remi](https://github.com/rawpython/remi)-based **web GUI**
-client for HiveMind. Remi renders a Python-defined UI as a local web page, so
-the whole interface (connection form and chat view) is plain Python with no
-HTML/JS to write. It is a throwaway **test satellite**: connect to a
-[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) server with an
-access key and chat with the assistant from the browser.
+<!-- agent-hint
+covers: the reading order of the docs and one line for each page
+source: docs/
+generated: no
+verify: diff <(ls docs/*.md | grep -v index.md | xargs -n1 basename | sort) <(grep -o '([a-z0-9-]*\.md)' docs/index.md | tr -d '()' | sort -u)
+see: ../readme.md
+-->
 
-## Contents
+A browser page that connects to hivemind-core and shows a chat.
 
-- [Installation](./installation.md): install from PyPI or source, supported
-  Python versions.
-- [Configuration](./configuration.md): the Connect-tab fields and how the
-  client maps them onto the HiveMind bus client.
-- [Architecture](./architecture.md): the remi web-GUI design, the two-tab app,
-  and how it connects to hivemind-core.
-- [Dependencies](./dependencies.md): the 2.x stack and the prerelease-floor
-  version policy (pyproject is the single source of truth).
-- [Running tests](./testing.md): the smoke suite and the HiveMind-side
-  end-to-end suite (real hivemind-core over a loopback WebSocket).
+## Quickstart
 
-## At a glance
-
-```
-Remi web GUI (hivemind-bus-client)  ──encrypted──►  hivemind-core  ──►  OVOS / agent
+```bash
+uv pip install --prerelease=allow hivemind-remi
+hivemind-client --app remi set-identity --key <access_key> --password <password> --host <server_address>
+python -c "from remi import start; from hivemind_remi import HiveMindRemi; start(HiveMindRemi, port=8081)"
 ```
 
-The GUI builds a real `HiveMessageBusClient`, completes the encrypted HiveMind
-handshake against a hivemind-core server, emits `recognizer_loop:utterance` for
-each message you send, and renders incoming `speak` messages back into the chat
-view.
+The server part comes first. Read [Getting started](getting-started.md).
+
+## Pages
+
+| Page | What you get there |
+| :--- | :--- |
+| [Getting started](getting-started.md) | A local server, a client entry, the identity and the first answer |
+| [Configuration](configuration.md) | The fields of the Connect tab and the identity file |
+| [Architecture](architecture.md) | The page, the client and the messages |
+| [Troubleshooting](troubleshooting.md) | What each error message means and how to repair it |
+| [Testing](testing.md) | Run the tests, and what CI runs |
