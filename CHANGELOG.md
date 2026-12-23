@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3a1](https://github.com/JarbasHiveMind/HiveMind-remi/tree/1.0.3a1) (2026-12-23)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-remi/compare/1.0.2a2...1.0.3a1)
+
+**Merged pull requests:**
+
+- fix: serve the page to a browser [\#33](https://github.com/JarbasHiveMind/HiveMind-remi/pull/33) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.2a2](https://github.com/JarbasHiveMind/HiveMind-remi/tree/1.0.2a2) (2026-12-22)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-remi/compare/1.0.2a1...1.0.2a2)
