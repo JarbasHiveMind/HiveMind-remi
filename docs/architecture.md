@@ -24,12 +24,17 @@ Each click on **Connect** closes the old client and creates a `HiveMessageBusCli
 [hivemind-bus-client](https://github.com/JarbasHiveMind/HiveMind-websocket-client). The scheme of the host selects TLS.
 The `connected` property is true when the socket is open and the handshake is complete.
 
+The client uses the identity of the app name `remi`. It sends `HiveMindRemiV<version>` as its user agent.
+`connect()` sets no retry limit. It waits for the handshake until the server or the client refuses the connection.
+
 ## Messages
 
 | Direction | Message | Data |
 | :--- | :--- | :--- |
 | To the server | `recognizer_loop:utterance` | `utterances`, `lang` |
 | From the server | `speak` | `utterance` |
+
+The server must permit `recognizer_loop:utterance` for the client. The page shows each `speak` message in the chat.
 
 **Send** clears the chat, shows your message and sends it. When there is no connection, the chat shows
 `I am not connected to the HiveMind!`.

@@ -10,22 +10,36 @@ see: ../readme.md
 
 A browser page that connects to hivemind-core and shows a chat.
 
+```mermaid
+flowchart LR
+    B[Browser] <--> R[HiveMind-remi] <--> S[hivemind-core] <--> A[Agent]
+```
+
 ## Quickstart
+
+On the server, add the client and permit its message type:
+
+```bash
+hivemind-core add-client --name my-remi --allow recognizer_loop:utterance
+hivemind-core listen
+```
+
+On the client:
 
 ```bash
 uv pip install --prerelease=allow hivemind-remi
 hivemind-client --app remi set-identity --key <access_key> --password <password> --host <server_address>
-python -c "from remi import start; from hivemind_remi import HiveMindRemi; start(HiveMindRemi, port=8081)"
+HiveMind-remi
 ```
 
-The server part comes first. Read [Getting started](getting-started.md).
+The server needs an agent, for example OpenVoiceOS. Read [Getting started](getting-started.md).
 
 ## Pages
 
 | Page | What you get there |
 | :--- | :--- |
 | [Getting started](getting-started.md) | A local server, a client entry, the identity and the first answer |
-| [Configuration](configuration.md) | The fields of the Connect tab and the identity file |
+| [Configuration](configuration.md) | The fields of the Connect tab, the identity file and the page address |
 | [Architecture](architecture.md) | The page, the client and the messages |
-| [Troubleshooting](troubleshooting.md) | What each error message means and how to repair it |
+| [Troubleshooting](troubleshooting.md) | What the error messages mean and how to repair them |
 | [Testing](testing.md) | Run the tests, and what CI runs |

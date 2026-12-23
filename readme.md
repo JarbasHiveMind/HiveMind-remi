@@ -16,7 +16,7 @@ address and the credentials, connect, and chat with your assistant in the browse
 
 ## Install
 
-Use Python 3.11 or 3.12. Remi does not run on 3.13 or later, although uv installs it there.
+Use Python 3.11 or 3.12. Remi does not run on 3.13 or later.
 
 ```bash
 uv venv --python 3.12 && source .venv/bin/activate
@@ -25,25 +25,25 @@ uv pip install --prerelease=allow hivemind-remi
 
 ## Quickstart
 
-On the server:
+On the server, with [hivemind-core installed](docs/getting-started.md) in the active environment:
 
 ```bash
 hivemind-core add-client --name my-remi --allow recognizer_loop:utterance
 hivemind-core listen
 ```
 
-On the client, with the access key and password that `add-client` printed:
+The server also needs an agent. By default, the agent is OpenVoiceOS, on the message bus of the server machine. With no
+agent, the chat gets no answer.
+
+On the client, use the access key and password that `add-client` printed:
 
 ```bash
 hivemind-client --app remi set-identity --key <access_key> --password <password> --host <server_address>
-python -c "from remi import start; from hivemind_remi import HiveMindRemi; start(HiveMindRemi, port=8081)"
+HiveMind-remi
 ```
 
-The page opens at `http://127.0.0.1:8081`. On the **Connect** tab, set **Host** to `ws://<server_address>`, type the
-access key and click **Connect**. Then use the **Chat** tab.
-
-The `HiveMind-remi` command opens its own window and needs `pywebview`. See
-[Troubleshooting](docs/troubleshooting.md).
+`HiveMind-remi` serves the page at `127.0.0.1` on a random port and opens it in your browser. On the **Connect** tab,
+set **Host** to `ws://<server_address>`, type the access key and click **Connect**. Then use the **Chat** tab.
 
 ## Documentation
 
