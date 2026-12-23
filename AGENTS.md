@@ -30,6 +30,6 @@ pytest tests/
 - `connect()` creates a new client on each call. Do not change the settings of a live client.
 - Do not put a host, key or password in the code. The user types them.
 - A change of a Connect field changes `readme.md` and `docs/` in the same PR.
-- Floor pins only, except the caps that `pyproject.toml` explains. No lockfile, no install from git.
+- Floor pins only, except the caps that are in `pyproject.toml`. No lockfile, no install from git.
 - Do not edit `version.py` or `CHANGELOG.md`.
 - Branch from `dev` and open a draft PR into `dev`.

@@ -30,19 +30,18 @@ The status of the **Connect** tab shows this text.
 | Text after the colon | Repair |
 | :--- | :--- |
 | `HiveMind refused this identity: invalid api key` | Type the access key that `add-client` printed. |
+| `HiveMind refused this identity: too many failed handshakes` | The password is wrong. Wait for one minute, type the password of this access key and click **Connect** again. |
 | `HiveMind refused this identity: the server Noise static key for ...` | Read [The server key changed](#the-server-key-changed). |
 | `NodeIdentity not set, ...` | Type the access key and the password, or run `set-identity` with `--app remi`. |
 
 ## The status does not change to `Connected to HiveMind!`
 
-The client retries without a limit, so the click on **Connect** does not end. Read the terminal of `HiveMind-remi`.
+The client retries until the server or the client refuses the connection. Read the terminal of `HiveMind-remi`.
 
 | Log text | Repair |
 | :--- | :--- |
-| `protocol v3 Noise handshake FAILED (wrong password or tampered negotiation)` | Use the password of this access key. |
-| `Can't start handshake because websocket connection is not yet open...` | Check Host and Port. Make sure that the server runs. |
-
-Then stop the program, start it again and click **Connect**.
+| `protocol v3 Noise handshake FAILED (wrong password or tampered negotiation)` | The password is wrong. By default, after five failures in one minute, the server refuses the access key and the status shows `Connection failed: ...`. Wait for one minute, then use the password of this access key. |
+| `Can't start handshake because websocket connection is not yet open...` | Check Host and Port. Make sure that the server runs. The click on **Connect** does not end while the server does not answer. Stop the program, start it again and click **Connect**. |
 
 ## The server log shows `client Noise static key contradicts the pinned key`
 
