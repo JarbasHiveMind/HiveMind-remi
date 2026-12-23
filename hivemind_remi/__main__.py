@@ -4,7 +4,7 @@ from hivemind_remi import HiveMindRemi
 
 
 def main():
-    start(HiveMindRemi, standalone=True)
+    start(HiveMindRemi)
 
 
 if __name__ == "__main__":
