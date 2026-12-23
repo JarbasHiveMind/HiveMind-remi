@@ -17,7 +17,7 @@ flowchart LR
 
 ## Quickstart
 
-On the server, add the client and permit its message type:
+On the server, with [hivemind-core installed](getting-started.md), add the client and permit its message type:
 
 ```bash
 hivemind-core add-client --name my-remi --allow recognizer_loop:utterance
@@ -27,6 +27,7 @@ hivemind-core listen
 On the client:
 
 ```bash
+uv venv --python 3.12 && source .venv/bin/activate
 uv pip install --prerelease=allow hivemind-remi
 hivemind-client --app remi set-identity --key <access_key> --password <password> --host <server_address>
 HiveMind-remi

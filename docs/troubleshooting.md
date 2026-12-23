@@ -41,7 +41,7 @@ The client retries until the server or the client refuses the connection. Read t
 | Log text | Repair |
 | :--- | :--- |
 | `protocol v3 Noise handshake FAILED (wrong password or tampered negotiation)` | The password is wrong. By default, after five failures in one minute, the server refuses the access key and the status shows `Connection failed: ...`. Wait for one minute, then use the password of this access key. |
-| `Can't start handshake because websocket connection is not yet open...` | Check Host and Port. Make sure that the server runs. The click on **Connect** does not end while the server does not answer. Stop the program, start it again and click **Connect**. |
+| `Can't start handshake because websocket connection is not yet open...` | Check Host and Port. Make sure that the server runs. The click on **Connect** does not end while the server does not answer. When the server starts, the client connects by itself. If Host or Port is wrong, close the terminal of `HiveMind-remi`. Ctrl+C does not end the program while it waits. Then start `HiveMind-remi` again and click **Connect**. |
 
 ## The server log shows `client Noise static key contradicts the pinned key`
 

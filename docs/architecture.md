@@ -32,9 +32,10 @@ The client uses the identity of the app name `remi`. It sends `HiveMindRemiV<ver
 | Direction | Message | Data |
 | :--- | :--- | :--- |
 | To the server | `recognizer_loop:utterance` | `utterances`, `lang` |
-| From the server | `speak` | `utterance` |
+| From the server | `ovos.utterance.speak` (OpenVoiceOS) or `speak` (other agents) | `utterance` |
 
-The server must permit `recognizer_loop:utterance` for the client. The page shows each `speak` message in the chat.
+The server must permit `recognizer_loop:utterance` for the client. The page registers one handler
+for `speak`. The client library calls it for both names, and the page shows each answer in the chat.
 
 **Send** clears the chat, shows your message and sends it. When there is no connection, the chat shows
 `I am not connected to the HiveMind!`.
