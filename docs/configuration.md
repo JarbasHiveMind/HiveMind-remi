@@ -1,48 +1,46 @@
-# Configuration
+# The Connect tab
 
-HiveMind-remi has no config file. Everything is entered on the **Connect** tab
-of the web GUI and used to build a `HiveMessageBusClient` at connect time.
+<!-- agent-hint
+covers: the fields of the Connect tab, the identity file and the page address
+source: hivemind_remi/__init__.py, hivemind_remi/__main__.py
+generated: no
+verify: for f in "Host" "Port" "Access Key" "Password" "Crypto Key" "Language" "Accept self signed"; do grep -q "gui.Label(\"$f\"" hivemind_remi/__init__.py && grep -q "$f" docs/configuration.md || exit 1; done
+see: architecture.md
+-->
 
-## Connect-tab fields
+This page lists the settings. You type them in the page. The page does not save the fields to disk.
 
-| Field | Maps to | Notes |
-|-------|---------|-------|
-| **Host** | `host` | Server address with scheme, e.g. `ws://127.0.0.1`. Use `wss://` for TLS. The bus client derives the `ssl` flag from the scheme. There is no separate SSL toggle. |
-| **Port** | `port` | The server's HiveMind port. Defaults to `5678` when left blank. |
-| **Access Key** | `key` | The access key printed by `hivemind-core add-client`. |
-| **Password** | `password` | The client password from `hivemind-core add-client`. Optional if a crypto key is used instead. |
-| **Crypto Key** | `crypto_key` | The crypto/password key for that client. Blank is sent as `None`. |
-| **Language** | the `lang` of each emitted utterance | Defaults to `en-us`. |
-| **Accept self signed** | `self_signed` | Tick to connect to a server using a self-signed TLS certificate (testing only). |
+| Field | Start value | Meaning |
+| :--- | :--- | :--- |
+| Host | `ws://0.0.0.0` | Server address. `wss://` selects TLS. Without a scheme, the client uses `ws://`. Empty means the host of the identity file. |
+| Port | `5678` | Server port. Empty means 5678. |
+| Access Key | empty | Access key of the client. Empty means the access key of the identity file. |
+| Password | empty | Password of the client. Empty means the password of the identity file. The field shows the text. |
+| Crypto Key | empty | Leave it empty. The handshake uses the password. |
+| Language | `en-us` | Language tag of each message that you send |
+| Accept self signed | off | Do not verify the TLS certificate of the server |
 
-## How a connection is built
+## Identity file
 
-On **Connect**, the app:
+`hivemind-client --app remi set-identity` writes `~/.config/hivemind/remi/_identity.json`. Remi reads the access key,
+the password and the host from it when the field is empty. It also keeps its keys in that directory.
 
-1. tears down any previous client. The 0.9.x client is `NodeIdentity`-backed
-   and derives `ssl` from the host scheme, so connection params cannot be
-   mutated in place. Every (re)connect builds a fresh client.
-2. constructs `HiveMessageBusClient(key, password, crypto_key, host, port,
-   useragent, self_signed)`.
-3. calls `bus.connect()`, which runs the client in a background thread and
-   blocks until the HiveMind handshake completes (or raises on timeout).
-4. on success, subscribes to `speak` messages (`bus.on_mycroft("speak", …)`) so
-   replies render into the chat view.
+When Remi has no identity file of its own, it reads `~/.config/hivemind/_identity.json`, if that file exists. You can
+also skip `set-identity` and type the access key and the password in the page.
 
-The status label reflects each phase: *Disconnected*, *Connecting*, *Connected
-to HiveMind!* (or *Connection failed: …* / *Connection timeout*).
+Each access key belongs to one device. The server pins the key of the first device that connects with it.
 
-## Obtaining credentials
+## Page address
 
-Credentials come from the server side. On the machine running
-[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core):
+The `HiveMind-remi` command has no options. It serves the page at `127.0.0.1` on a random port, and the log shows the
+address. To select the port, start the class from Python:
 
 ```bash
-hivemind-core add-client      # prints an access key + crypto/password key
-hivemind-core listen --port 5678
+python -c "from remi import start; from hivemind_remi import HiveMindRemi; start(HiveMindRemi, port=8081)"
 ```
 
-Copy the printed access key and crypto/password key into the matching fields.
+All browsers that open the page share one session. The page has no login, and it shows your credentials. Do not let
+other people reach it.
 
 ---
-[← Installation](installation.md) · [Home](index.md) · [Architecture →](architecture.md)
+[← Getting started](getting-started.md) · [Home](index.md) · [Next →](architecture.md)

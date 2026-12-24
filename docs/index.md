@@ -1,32 +1,46 @@
 # HiveMind-remi documentation
 
-HiveMind-remi is a [Remi](https://github.com/rawpython/remi)-based **web GUI**
-client for HiveMind. Remi renders a Python-defined UI as a local web page, so
-the whole interface (connection form and chat view) is plain Python with no
-HTML/JS to write. It is a throwaway **test satellite**: connect to a
-[hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) server with an
-access key and chat with the assistant from the browser.
+<!-- agent-hint
+covers: the reading order of the docs and one line for each page
+source: docs/
+generated: no
+verify: diff <(ls docs/*.md | grep -v index.md | xargs -n1 basename | sort) <(grep -o '([a-z0-9-]*\.md)' docs/index.md | tr -d '()' | sort -u)
+see: ../readme.md
+-->
 
-## Contents
+A browser page that connects to hivemind-core and shows a chat.
 
-- [Installation](./installation.md): install from PyPI or source, supported
-  Python versions.
-- [Configuration](./configuration.md): the Connect-tab fields and how the
-  client maps them onto the HiveMind bus client.
-- [Architecture](./architecture.md): the remi web-GUI design, the two-tab app,
-  and how it connects to hivemind-core.
-- [Dependencies](./dependencies.md): the 2.x stack and the prerelease-floor
-  version policy (pyproject is the single source of truth).
-- [Running tests](./testing.md): the smoke suite and the HiveMind-side
-  end-to-end suite (real hivemind-core over a loopback WebSocket).
-
-## At a glance
-
-```
-Remi web GUI (hivemind-bus-client)  ──encrypted──►  hivemind-core  ──►  OVOS / agent
+```mermaid
+flowchart LR
+    B[Browser] <--> R[HiveMind-remi] <--> S[hivemind-core] <--> A[Agent]
 ```
 
-The GUI builds a real `HiveMessageBusClient`, completes the encrypted HiveMind
-handshake against a hivemind-core server, emits `recognizer_loop:utterance` for
-each message you send, and renders incoming `speak` messages back into the chat
-view.
+## Quickstart
+
+On the server, with [hivemind-core installed](getting-started.md), add the client and permit its message type:
+
+```bash
+hivemind-core add-client --name my-remi --allow recognizer_loop:utterance
+hivemind-core listen
+```
+
+On the client:
+
+```bash
+uv venv --python 3.12 && source .venv/bin/activate
+uv pip install --prerelease=allow hivemind-remi
+hivemind-client --app remi set-identity --key <access_key> --password <password> --host <server_address>
+HiveMind-remi
+```
+
+The server needs an agent, for example OpenVoiceOS. Read [Getting started](getting-started.md).
+
+## Pages
+
+| Page | What you get there |
+| :--- | :--- |
+| [Getting started](getting-started.md) | A local server, a client entry, the identity and the first answer |
+| [Configuration](configuration.md) | The fields of the Connect tab, the identity file and the page address |
+| [Architecture](architecture.md) | The page, the client and the messages |
+| [Troubleshooting](troubleshooting.md) | What the error messages mean and how to repair them |
+| [Testing](testing.md) | Run the tests, and what CI runs |

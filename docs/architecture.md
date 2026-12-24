@@ -1,87 +1,44 @@
-# Architecture
+# How it works
 
-HiveMind-remi is a single [Remi](https://github.com/rawpython/remi) application
-that doubles as a HiveMind satellite. This page explains the web-GUI design and
-how the client connects to hivemind-core.
+<!-- agent-hint
+covers: the Remi application, the client it builds and the messages
+source: hivemind_remi/__init__.py
+generated: no
+verify: grep -q 'class HiveMindRemi(remi.App)' hivemind_remi/__init__.py && grep -q 'on_mycroft("speak"' hivemind_remi/__init__.py
+see: testing.md
+-->
 
-## The remi web-GUI model
+This page is for people who want to change the program or write a similar one.
 
-Remi is a Python GUI library that renders its widget tree as a **local web
-page** and drives it over a websocket to the browser. The developer writes only
-Python, no HTML/JS. `remi.start(HiveMindRemi, standalone=True)` (in
-`hivemind_remi/__main__.py`) starts that local HTTP/websocket server and opens
-the page in the default browser.
-
-`hivemind_remi.HiveMindRemi` subclasses `remi.App`. Its `main()` builds the
-widget tree: a logo image and a `TabBox` with two tabs.
-
-```
-HiveMindRemi (remi.App)
-└── VBox
-    ├── Image  (HiveMind logo)
-    └── TabBox
-        ├── "Connect"  → get_connect_page()   # host/port/key/password/crypto/lang/self-signed form
-        └── "Chat"     → get_chat_page()       # scrolling chat VBox + input box + Send
+```mermaid
+flowchart LR
+    B[Browser] <--> R[HiveMindRemi] <--> S[hivemind-core] <--> O[OpenVoiceOS]
 ```
 
-Browser interactions arrive as remi widget callbacks:
+`HiveMindRemi` is a subclass of `remi.App`. Remi shows its widgets as a web page and calls its Python methods on each
+click. `main()` builds a logo and two tabs, **Connect** and **Chat**. The images are in `hivemind_remi/res/`.
 
-- `on_connect_pressed` → `connect(...)`
-- `on_send_pressed` → `say(...)`
-- `self_signed_toggle` → flips the `self_signed` flag
+## Connection
 
-The static assets (logo, chat/speech-bubble icons) are served from the package's
-`res/` directory, registered via `static_file_path={'pics': …}` in `__init__`
-and referenced as `/pics:<file>`.
+Each click on **Connect** closes the old client and creates a `HiveMessageBusClient` from
+[hivemind-bus-client](https://github.com/JarbasHiveMind/HiveMind-websocket-client). The scheme of the host selects TLS.
+The `connected` property is true when the socket is open and the handshake is complete.
 
-## Connection to hivemind-core
+The client uses the identity of the app name `remi`. It sends `HiveMindRemiV<version>` as its user agent.
+`connect()` sets no retry limit. It waits for the handshake until the server or the client refuses the connection.
 
-The GUI is a thin shell over a real
-[hivemind-bus-client](https://github.com/JarbasHiveMind/hivemind-websocket-client)
-`HiveMessageBusClient`. There is no intermediate process. The remi app **is**
-the satellite.
+## Messages
 
-```
-                        recognizer_loop:utterance
-  ┌───────────────┐   ───────────────────────────►   ┌──────────────┐      ┌─────────────┐
-  │  Remi web GUI │     encrypted HiveMind proto      │ hivemind-core│ ───► │ OVOS / agent│
-  │  (HiveMessage │   ◄───────────────────────────    │   server     │ ◄─── │     bus     │
-  │   BusClient)  │            speak                   └──────────────┘      └─────────────┘
-  └───────────────┘
-```
+| Direction | Message | Data |
+| :--- | :--- | :--- |
+| To the server | `recognizer_loop:utterance` | `utterances`, `lang` |
+| From the server | `ovos.utterance.speak` (OpenVoiceOS) or `speak` (other agents) | `utterance` |
 
-### Outbound: sending a message
+The server must permit `recognizer_loop:utterance` for the client. The page registers one handler
+for `speak`. The client library calls it for both names, and the page shows each answer in the chat.
 
-`say(utterance)` clears the chat, renders the user bubble, and, if connected,
-emits a `recognizer_loop:utterance` `Message` on the bus carrying
-`{"utterances": [utterance], "lang": <Language field>}`. hivemind-core decrypts
-it, stamps a `source` identifying this peer, and injects it onto the assistant's
-agent bus. If not connected, `say` instead renders *"I am not connected to the
-HiveMind!"* and emits nothing.
-
-### Inbound: receiving a reply
-
-On a successful connect the app subscribes with
-`bus.on_mycroft("speak", self.handle_speak)`. When the agent emits a `speak`
-destined for this peer, hivemind-core routes it back over the encrypted
-WebSocket. `handle_speak` extracts `message.data["utterance"]` and `speak()`
-renders a bot bubble into the chat view.
-
-### Connection lifecycle
-
-`connect()` always builds a **fresh** client. The 0.9.x `HiveMessageBusClient`
-is `NodeIdentity`-backed and derives `ssl` from the host scheme, so a previous
-client is closed and discarded rather than reconfigured. `bus.connect()` runs
-the socket loop in a background thread and blocks on the HiveMind handshake.
-The `connected` property is true only once **both** `connected_event` and
-`handshake_event` are set.
-
-## Why it is "throwaway"
-
-There is no persistence, no audio, and no wake word, just a form and a chat
-log. Its job is to confirm that a server address and access key work and to
-watch utterances and replies flow, which makes it useful for validating a
-hivemind-core deployment before wiring up a real satellite.
+**Send** clears the chat, shows your message and sends it. When there is no connection, the chat shows
+`I am not connected to the HiveMind!`.
 
 ---
-[← Configuration](configuration.md) · [Home](index.md) · [Dependencies →](dependencies.md)
+[← Configuration](configuration.md) · [Home](index.md) · [Next →](troubleshooting.md)
